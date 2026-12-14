@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+  <key>CFBundleIdentifier</key><string>com.elco.ThreeMFViewer</string>
+  <key>CFBundleName</key><string>3MF Viewer</string>
+  <key>CFBundleDisplayName</key><string>3MF Viewer</string>
+  <key>CFBundleExecutable</key><string>ThreeMFViewer</string>
+  <key>CFBundlePackageType</key><string>APPL</string>
+  <key>CFBundleShortVersionString</key><string>1.0</string>
+  <key>CFBundleVersion</key><string>1</string>
+  <key>CFBundleIconFile</key><string>AppIcon</string>
+  <key>LSMinimumSystemVersion</key><string>14.0</string>
+  <key>LSApplicationCategoryType</key><string>public.app-category.graphics-design</string>
+  <key>NSPrincipalClass</key><string>NSApplication</string>
+  <key>NSHighResolutionCapable</key><true/>
+  <key>CFBundleDocumentTypes</key>
+  <array><dict>
+    <key>CFBundleTypeName</key><string>3MF 3D Model</string>
+    <key>CFBundleTypeRole</key><string>Viewer</string>
+    <key>LSHandlerRank</key><string>Alternate</string>
+    <key>LSItemContentTypes</key><array><string>com.microsoft.3mf</string><string>org.3mf.3mf</string><string>com.elco.threemf</string></array>
+  </dict></array>
+  <key>UTImportedTypeDeclarations</key>
+  <array><dict>
+    <key>UTTypeIdentifier</key><string>com.microsoft.3mf</string>
+    <key>UTTypeDescription</key><string>3MF 3D Model</string>
+    <key>UTTypeConformsTo</key><array><string>public.data</string><string>public.3d-content</string></array>
+    <key>UTTypeTagSpecification</key><dict>
+      <key>public.filename-extension</key><array><string>3mf</string><string>3MF</string></array>
+      <key>public.mime-type</key><array><string>model/3mf</string><string>application/vnd.ms-package.3dmanufacturing-3dmodel+xml</string></array>
+    </dict>
+  </dict></array>
+</dict></plist>
