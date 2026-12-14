@@ -63,14 +63,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     func showWelcome() {
-        let w = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 440, height: 230),
+        let w = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 440, height: 260),
                          styleMask: [.titled, .closable], backing: .buffered, defer: false)
         w.title = "3MF Viewer"
         w.isReleasedWhenClosed = false
         let title = NSTextField(labelWithString: "3MF Quick Look is installed")
         title.font = .systemFont(ofSize: 17, weight: .semibold)
         let body = NSTextField(wrappingLabelWithString:
-            "Select any .3mf file in Finder and press Space to preview it in 3D. Drag to orbit, pinch or scroll to zoom.\n\nFinder icons also show the model thumbnail.")
+            "Select any .3mf file in Finder and press Space to preview it in 3D. Drag to orbit, pinch or scroll to zoom. Finder icons also show the model.\n\nNo preview? Turn on 3MF Viewer in System Settings → General → Login Items & Extensions → Quick Look, then relaunch Finder.")
         body.textColor = .secondaryLabelColor
         let button = NSButton(title: "Open 3MF File…", target: self, action: #selector(openDocument(_:)))
         button.keyEquivalent = "\r"
