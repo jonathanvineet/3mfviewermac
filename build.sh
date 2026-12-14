@@ -3,13 +3,8 @@
 #
 #   ./build.sh            build for this Mac into ./build
 #   ./build.sh install    build, copy to /Applications and register the Quick Look extensions
-#   ./build.sh dist       universal (Apple Silicon + Intel) release build -> build/3MF-Viewer-<version>.dmg
-#
-# Release signing (dist):
-#   DEVELOPER_ID="Developer ID Application: Name (TEAMID)"   sign with a Developer ID certificate
-#   NOTARY_PROFILE=<profile>                                   also notarize + staple, using a profile made with
-#                                                              `xcrun notarytool store-credentials <profile>`
-#   With no DEVELOPER_ID the release is ad-hoc signed (works, but users must click "Open Anyway" once).
+#   ./build.sh dist       universal (Apple Silicon + Intel) build, ad-hoc signed (or DEVELOPER_ID=...)
+#                         used by release.sh to package the Homebrew release
 set -euo pipefail
 cd "${0:A:h}"
 
@@ -92,27 +87,4 @@ if [[ "$MODE" == "install" ]]; then
   qlmanage -r cache >/dev/null 2>&1 || true
   killall -q Finder QuickLookUIService 2>/dev/null || true
   echo "✓ installed to $DEST — select a .3mf in Finder and press Space"
-fi
-
-if [[ "$MODE" == "dist" ]]; then
-  DMG="$BUILD/3MF-Viewer-$VERSION.dmg"
-  STAGE="$BUILD/dmg"
-  rm -rf "$STAGE" "$DMG"
-  mkdir -p "$STAGE"
-  cp -R "$APP" "$STAGE/"
-  ln -s /Applications "$STAGE/Applications"
-  cp "Resources/Install Instructions.txt" "$STAGE/"
-  hdiutil create -volname "3MF Viewer" -srcfolder "$STAGE" -fs HFS+ -format UDZO -ov "$DMG" >/dev/null
-  rm -rf "$STAGE"
-  [[ "$IDENTITY" != "-" ]] && codesign --force --sign "$IDENTITY" --timestamp "$DMG"
-
-  if [[ -n "${NOTARY_PROFILE:-}" && "$IDENTITY" != "-" ]]; then
-    echo "• notarizing (this takes a few minutes)"
-    xcrun notarytool submit "$DMG" --keychain-profile "$NOTARY_PROFILE" --wait
-    xcrun stapler staple "$DMG"
-  elif [[ "$IDENTITY" == "-" ]]; then
-    echo "! ad-hoc signed: users must allow it once (see Install Instructions.txt). Set DEVELOPER_ID + NOTARY_PROFILE to remove that step."
-  fi
-  shasum -a 256 "$DMG"
-  echo "✓ $DMG"
 fi

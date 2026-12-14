@@ -10,11 +10,15 @@ macOS has no built-in preview for 3MF files. This adds one: select any `.3mf` in
 
 ## Install
 
-1. Download `3MF-Viewer-<version>.dmg` from [Releases](../../releases) and drag **3MF Viewer** to Applications.
-2. Open it once. If macOS says it can't verify the developer, open **System Settings → Privacy & Security** and click **Open Anyway**. On macOS 12–14, right-click the app, choose **Open**, then **Open** again.
-3. Press Space on any `.3mf` file in Finder.
+```sh
+brew install --cask jonathanvineet/tap/3mf-viewer
+```
+
+Then select any `.3mf` file in Finder and press Space.
 
 No preview? Turn on **3MF Viewer** in System Settings → General → Login Items & Extensions → Quick Look, then relaunch Finder.
+
+Uninstall: `brew uninstall --cask 3mf-viewer`
 
 ## Build from source
 
@@ -22,15 +26,14 @@ Requires Xcode command-line tools (Swift 5.9 or later). No Xcode project is need
 
 ```sh
 ./build.sh install   # build for this Mac and install to /Applications
-./build.sh dist      # universal release DMG in build/
+./release.sh 1.1     # universal release zip + Homebrew cask in dist/
 ```
 
-Signed and notarized release (needs an Apple Developer Program membership):
+### Publishing a release
 
-```sh
-xcrun notarytool store-credentials notary --apple-id you@example.com --team-id TEAMID
-DEVELOPER_ID="Developer ID Application: Your Name (TEAMID)" NOTARY_PROFILE=notary ./build.sh dist
-```
+1. `./release.sh <version>` builds `dist/3MF-Viewer-<version>.zip` and `dist/3mf-viewer.rb`.
+2. Create a GitHub release tagged `v<version>` and attach the zip.
+3. Copy `dist/3mf-viewer.rb` to `Casks/3mf-viewer.rb` in [jonathanvineet/homebrew-tap](https://github.com/jonathanvineet/homebrew-tap) and push.
 
 ## Layout
 
