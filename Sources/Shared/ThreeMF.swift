@@ -52,6 +52,8 @@ final class ThreeMFDocument {
     private var colorLookup: [UInt32: UInt32] = [:]
     /// Bambu/Orca: root object id -> filament color
     private(set) var slicerObjectColors: [Int: SIMD4<Float>] = [:]
+    /// Bambu/Orca: root object id -> (component object id -> filament color) for multi-part objects
+    private(set) var slicerPartColors: [Int: [Int: SIMD4<Float>]] = [:]
 
     var root: ModelPart { parts[rootPath]! }
 
@@ -119,27 +121,46 @@ final class ThreeMFDocument {
               let filament = json["filament_colour"] as? [String] else { return }
         let palette = filament.compactMap { parseHexColor($0) }
         guard !palette.isEmpty else { return }
+        func color(_ extruder: Int) -> SIMD4<Float> { palette[max(0, min(palette.count - 1, extruder - 1))] }
 
-        var extruderFor: [Int: Int] = [:]
+        var objectExtruder: [Int: Int] = [:]
+        var partExtruders: [Int: [(partID: Int, extruder: Int)]] = [:]   // object id -> parts in file order
         if let cfg = try? archive.extract(path: "Metadata/model_settings.config") {
-            // <object id="N"> ... <metadata key="extruder" value="E"/> (first extruder after object open)
+            // <object id="N"><metadata key="extruder" value="E"/>
+            //   <part id="P"><metadata key="extruder" value="E2"/></part> ...
             var current: Int? = nil
-            var inPart = false
+            var part: Int? = nil
             SimpleXML.scan(cfg) { name, attrs, isClose in
                 if name == "object" {
-                    if isClose { current = nil } else { current = attrs["id"].flatMap { Int($0) } }
+                    current = isClose ? nil : attrs["id"].flatMap { Int($0) }
                 } else if name == "part" {
-                    inPart = !isClose
-                } else if name == "metadata", !inPart, let c = current, attrs["key"] == "extruder",
-                          let v = attrs["value"].flatMap({ Int($0) }), extruderFor[c] == nil {
-                    extruderFor[c] = v
+                    part = isClose ? nil : attrs["id"].flatMap { Int($0) }
+                } else if name == "metadata", !isClose, let c = current, attrs["key"] == "extruder",
+                          let v = attrs["value"].flatMap({ Int($0) }) {
+                    if let p = part {
+                        if v > 0 { partExtruders[c, default: []].append((p, v)) }   // 0 = inherit from object
+                    } else if objectExtruder[c] == nil {
+                        objectExtruder[c] = v
+                    }
                 }
             }
         }
         for item in root.build {
-            let e = extruderFor[item.objectID] ?? 1
-            let idx = max(0, min(palette.count - 1, e - 1))
-            slicerObjectColors[item.objectID] = palette[idx]
+            let objColor = color(objectExtruder[item.objectID] ?? 1)
+            slicerObjectColors[item.objectID] = objColor
+            guard let parts = partExtruders[item.objectID],
+                  let obj = root.objects[item.objectID], !obj.components.isEmpty else { continue }
+            // Bambu/Orca write <part id> = the component's object id; fall back to component order.
+            let ids = Set(obj.components.map(\.objectID))
+            var map: [Int: SIMD4<Float>] = [:]
+            for (i, p) in parts.enumerated() {
+                if ids.contains(p.partID) {
+                    map[p.partID] = color(p.extruder)
+                } else if i < obj.components.count {
+                    map[obj.components[i].objectID] = color(p.extruder)
+                }
+            }
+            slicerPartColors[item.objectID] = map
         }
     }
 

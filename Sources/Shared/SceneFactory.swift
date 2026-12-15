@@ -114,7 +114,8 @@ enum SceneFactory {
             return g
         }
 
-        func node(partPath: String, objectID: Int, color: SIMD4<Float>, depth: Int) -> SCNNode? {
+        func node(partPath: String, objectID: Int, color: SIMD4<Float>, depth: Int,
+                  partColors: [Int: SIMD4<Float>]? = nil) -> SCNNode? {
             guard depth < 32, let part = try? doc.part(partPath), let obj = part.objects[objectID] else { return nil }
             let n = SCNNode()
             n.name = obj.name
@@ -124,7 +125,8 @@ enum SceneFactory {
                 triangles += mesh.triangleCount
             }
             for comp in obj.components {
-                if let child = node(partPath: comp.path ?? partPath, objectID: comp.objectID, color: own, depth: depth + 1) {
+                let childColor = partColors?[comp.objectID] ?? own
+                if let child = node(partPath: comp.path ?? partPath, objectID: comp.objectID, color: childColor, depth: depth + 1) {
                     child.simdTransform = comp.transform
                     n.addChildNode(child)
                 }
@@ -135,7 +137,8 @@ enum SceneFactory {
         let root = doc.root
         for (i, item) in root.build.enumerated() {
             let color = doc.slicerObjectColors[item.objectID] ?? palette[i % palette.count]
-            if let n = node(partPath: item.path ?? root.path, objectID: item.objectID, color: color, depth: 0) {
+            if let n = node(partPath: item.path ?? root.path, objectID: item.objectID, color: color, depth: 0,
+                            partColors: doc.slicerPartColors[item.objectID]) {
                 n.simdTransform = item.transform
                 units.addChildNode(n)
                 objects += 1
